@@ -3,3 +3,6 @@
 *.mov
 plotter-app/runtime/
 .DS_Store
+
+# fichiers obsolètes gardés en local, hors Git (voir CLAUDE.md)
+old-to-delete/
