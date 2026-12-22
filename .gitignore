@@ -1,0 +1,5 @@
+*.mp4
+*.gif
+*.mov
+plotter-app/runtime/
+.DS_Store

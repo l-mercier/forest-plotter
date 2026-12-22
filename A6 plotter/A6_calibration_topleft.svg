@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+     width="210mm" height="297mm" viewBox="0 0 210 297" version="1.1">
+  <sodipodi:namedview inkscape:document-units="mm"/>
+  <!-- A6 calibration card, PORTRAIT, card flush with the TOPLEFT corner of the
+       A4 bed, with measured calibration offsets dx=0 dy=0 mm
+       (card zone x 0..105, y 0..148 mm). Frame 3 mm inside the
+       card edges; cross = card centre (52.5, 74 in A4 coords); 555 in the top half.
+       Plot order: frame (from bottom-left of frame), cross, 555. Pen 0.35 mm. -->
+  <g inkscape:groupmode="layer" inkscape:label="GUIDE card edge - DO NOT PLOT"
+     sodipodi:insensitive="true"
+     style="fill:none;stroke:#b0b0d8;stroke-width:0.2;stroke-dasharray:2,1.5">
+    <rect x="0" y="0" width="105" height="148"/>
+  </g>
+  <g inkscape:groupmode="layer" inkscape:label="calibration"
+     style="fill:none;stroke:#000000;stroke-width:0.35;stroke-linecap:round;stroke-linejoin:round">
+    <path d="M 0.175 147.825 h 0"/>
+    <path d="M 104.825 147.825 h 0"/>
+    <path d="M 1.929 144.755 L 102.437 144.755 L 102.437 2.897 L 1.929 2.897 L 1.929 144.755"/>
+    <path d="M 47.107 73.826 L 57.259 73.826"/>
+    <path d="M 52.183 68.831 L 52.183 78.821"/>
+    <path d="M 0.175 69.000 L 0.175 79.000"/>
+    <path d="M 1.000 72.500 L 1.000 75.500"/>
+    <path d="M 2.000 72.500 L 2.000 75.500"/>
+    <path d="M 3.000 72.500 L 3.000 75.500"/>
+    <path d="M 4.000 72.500 L 4.000 75.500"/>
+    <path d="M 5.000 71.000 L 5.000 77.000"/>
+    <path d="M 6.000 72.500 L 6.000 75.500"/>
+    <path d="M 7.000 72.500 L 7.000 75.500"/>
+    <path d="M 8.000 72.500 L 8.000 75.500"/>
+    <path d="M 9.000 72.500 L 9.000 75.500"/>
+    <path d="M 10.000 72.500 L 10.000 75.500"/>
+    <path d="M 104.825 69.000 L 104.825 79.000"/>
+    <path d="M 104.000 72.500 L 104.000 75.500"/>
+    <path d="M 103.000 72.500 L 103.000 75.500"/>
+    <path d="M 102.000 72.500 L 102.000 75.500"/>
+    <path d="M 101.000 72.500 L 101.000 75.500"/>
+    <path d="M 100.000 71.000 L 100.000 77.000"/>
+    <path d="M 99.000 72.500 L 99.000 75.500"/>
+    <path d="M 98.000 72.500 L 98.000 75.500"/>
+    <path d="M 97.000 72.500 L 97.000 75.500"/>
+    <path d="M 96.000 72.500 L 96.000 75.500"/>
+    <path d="M 95.000 72.500 L 95.000 75.500"/>
+    <path d="M 47.500 0.175 L 57.500 0.175"/>
+    <path d="M 51.000 1.000 L 54.000 1.000"/>
+    <path d="M 51.000 2.000 L 54.000 2.000"/>
+    <path d="M 51.000 3.000 L 54.000 3.000"/>
+    <path d="M 51.000 4.000 L 54.000 4.000"/>
+    <path d="M 49.500 5.000 L 55.500 5.000"/>
+    <path d="M 51.000 6.000 L 54.000 6.000"/>
+    <path d="M 51.000 7.000 L 54.000 7.000"/>
+    <path d="M 51.000 8.000 L 54.000 8.000"/>
+    <path d="M 51.000 9.000 L 54.000 9.000"/>
+    <path d="M 51.000 10.000 L 54.000 10.000"/>
+    <path d="M 47.500 147.825 L 57.500 147.825"/>
+    <path d="M 51.000 147.000 L 54.000 147.000"/>
+    <path d="M 51.000 146.000 L 54.000 146.000"/>
+    <path d="M 51.000 145.000 L 54.000 145.000"/>
+    <path d="M 51.000 144.000 L 54.000 144.000"/>
+    <path d="M 49.500 143.000 L 55.500 143.000"/>
+    <path d="M 51.000 142.000 L 54.000 142.000"/>
+    <path d="M 51.000 141.000 L 54.000 141.000"/>
+    <path d="M 51.000 140.000 L 54.000 140.000"/>
+    <path d="M 51.000 139.000 L 54.000 139.000"/>
+    <path d="M 51.000 138.000 L 54.000 138.000"/>
+    <path d="M 43.046 29.870 L 34.924 29.870 L 34.924 36.863 L 43.046 36.863 L 43.046 43.856 L 34.924 43.856"/>
+    <path d="M 56.244 29.870 L 48.122 29.870 L 48.122 36.863 L 56.244 36.863 L 56.244 43.856 L 48.122 43.856"/>
+    <path d="M 69.442 29.870 L 61.320 29.870 L 61.320 36.863 L 69.442 36.863 L 69.442 43.856 L 61.320 43.856"/>
+    <path d="M 0.175 0.175 h 0"/>
+    <path d="M 104.825 0.175 h 0"/>
+  </g>
+</svg>

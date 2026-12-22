@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+     xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+     width="210mm" height="297mm" viewBox="0 0 210 297" version="1.1">
+  <sodipodi:namedview inkscape:document-units="mm"/>
+  <!-- A4 alignment sheet for the 4-quadrant plot series. Frame 3 mm inside the
+       page; quadrant ticks + 5 crosses (page centre + 4 quadrant centres);
+       1 mm tick gauges on all edges (RAW, for reading machine offset: count
+       ticks from paper edge to the LONG tick = offset in mm; MEDIUM tick = 5 mm).
+       Calibration: identity (absolute positioning via auto-home). Plot order bottom -> top.
+       Pen 0.45 mm (Sakura Micron 06). -->
+  <g inkscape:groupmode="layer" inkscape:label="alignment"
+     style="fill:none;stroke:#000000;stroke-width:0.45;stroke-linecap:round;stroke-linejoin:round">
+    <path d="M 0.225 296.775 h 0"/>
+    <path d="M 209.775 296.775 h 0"/>
+    <path d="M 3.000 294.000 L 207.000 294.000 L 207.000 3.000 L 3.000 3.000 L 3.000 294.000"/>
+    <path d="M 105.000 294.000 L 105.000 288.000"/>
+    <path d="M 80.000 296.775 L 90.000 296.775"/>
+    <path d="M 83.500 296.000 L 86.500 296.000"/>
+    <path d="M 83.500 295.000 L 86.500 295.000"/>
+    <path d="M 83.500 294.000 L 86.500 294.000"/>
+    <path d="M 83.500 293.000 L 86.500 293.000"/>
+    <path d="M 82.000 292.000 L 88.000 292.000"/>
+    <path d="M 83.500 291.000 L 86.500 291.000"/>
+    <path d="M 83.500 290.000 L 86.500 290.000"/>
+    <path d="M 83.500 289.000 L 86.500 289.000"/>
+    <path d="M 83.500 288.000 L 86.500 288.000"/>
+    <path d="M 83.500 287.000 L 86.500 287.000"/>
+    <path d="M 48.500 222.750 L 56.500 222.750"/>
+    <path d="M 52.500 218.750 L 52.500 226.750"/>
+    <path d="M 153.500 222.750 L 161.500 222.750"/>
+    <path d="M 157.500 218.750 L 157.500 226.750"/>
+    <path d="M 3.000 148.500 L 9.000 148.500"/>
+    <path d="M 207.000 148.500 L 201.000 148.500"/>
+    <path d="M 101.000 148.500 L 109.000 148.500"/>
+    <path d="M 105.000 144.500 L 105.000 152.500"/>
+    <path d="M 0.225 123.500 L 0.225 133.500"/>
+    <path d="M 209.775 123.500 L 209.775 133.500"/>
+    <path d="M 5.000 125.500 L 5.000 131.500"/>
+    <path d="M 205.000 125.500 L 205.000 131.500"/>
+    <path d="M 1.000 127.000 L 1.000 130.000"/>
+    <path d="M 2.000 127.000 L 2.000 130.000"/>
+    <path d="M 3.000 127.000 L 3.000 130.000"/>
+    <path d="M 4.000 127.000 L 4.000 130.000"/>
+    <path d="M 6.000 127.000 L 6.000 130.000"/>
+    <path d="M 7.000 127.000 L 7.000 130.000"/>
+    <path d="M 8.000 127.000 L 8.000 130.000"/>
+    <path d="M 9.000 127.000 L 9.000 130.000"/>
+    <path d="M 10.000 127.000 L 10.000 130.000"/>
+    <path d="M 209.000 127.000 L 209.000 130.000"/>
+    <path d="M 208.000 127.000 L 208.000 130.000"/>
+    <path d="M 207.000 127.000 L 207.000 130.000"/>
+    <path d="M 206.000 127.000 L 206.000 130.000"/>
+    <path d="M 204.000 127.000 L 204.000 130.000"/>
+    <path d="M 203.000 127.000 L 203.000 130.000"/>
+    <path d="M 202.000 127.000 L 202.000 130.000"/>
+    <path d="M 201.000 127.000 L 201.000 130.000"/>
+    <path d="M 200.000 127.000 L 200.000 130.000"/>
+    <path d="M 48.500 74.250 L 56.500 74.250"/>
+    <path d="M 52.500 70.250 L 52.500 78.250"/>
+    <path d="M 153.500 74.250 L 161.500 74.250"/>
+    <path d="M 157.500 70.250 L 157.500 78.250"/>
+    <path d="M 83.500 10.000 L 86.500 10.000"/>
+    <path d="M 105.000 3.000 L 105.000 9.000"/>
+    <path d="M 83.500 9.000 L 86.500 9.000"/>
+    <path d="M 83.500 8.000 L 86.500 8.000"/>
+    <path d="M 83.500 7.000 L 86.500 7.000"/>
+    <path d="M 83.500 6.000 L 86.500 6.000"/>
+    <path d="M 82.000 5.000 L 88.000 5.000"/>
+    <path d="M 83.500 4.000 L 86.500 4.000"/>
+    <path d="M 83.500 3.000 L 86.500 3.000"/>
+    <path d="M 83.500 2.000 L 86.500 2.000"/>
+    <path d="M 83.500 1.000 L 86.500 1.000"/>
+    <path d="M 80.000 0.225 L 90.000 0.225"/>
+    <path d="M 0.225 0.225 h 0"/>
+    <path d="M 209.775 0.225 h 0"/>
+  </g>
+</svg>

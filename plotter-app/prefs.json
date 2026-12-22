@@ -1,0 +1,30 @@
+{
+ "penSel": "",
+ "pens": {
+  "Sakura 06 — calibré (feuille décalée 4/1)": {
+   "pen": 0.35,
+   "dash": 0.1,
+   "pitch": 0.2,
+   "spDown": 2000,
+   "spUp": 8000,
+   "penUp": 0.5,
+   "penDown": 5,
+   "calAX": 1,
+   "calBX": 2,
+   "calAY": 1,
+   "calBY": 1
+  }
+ },
+ "fields": {
+  "calAX": "1",
+  "calBX": "2.00",
+  "calAY": "1",
+  "calBY": "1.00",
+  "spDown": "1000",
+  "spUp": "8000",
+  "penUp": "0.5",
+  "penDown": "5",
+  "pen": "0.05",
+  "dash": "0.05"
+ }
+}

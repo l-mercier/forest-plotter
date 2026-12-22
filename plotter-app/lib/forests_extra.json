@@ -1,0 +1,342 @@
+{
+ "brazilian_amazon": {
+  "label": "Brazilian Amazon (arc de déforestation)",
+  "name": "Brazilian Amazon",
+  "z": 7,
+  "src_z": 10,
+  "xr": [
+   41,
+   47
+  ],
+  "yr": [
+   63,
+   71
+  ],
+  "crop_x": 216,
+  "crop_y": 421,
+  "crop_w": 2367
+ },
+ "congo_basin": {
+  "label": "Congo Basin Rainforest",
+  "name": "Congo Basin Rainforest",
+  "z": 7,
+  "src_z": 10,
+  "xr": [
+   69,
+   74
+  ],
+  "yr": [
+   62,
+   70
+  ],
+  "crop_x": 171,
+  "crop_y": 386,
+  "crop_w": 2367
+ },
+ "peruvian_amazon": {
+  "label": "Peruvian Amazon",
+  "name": "Peruvian Amazon",
+  "z": 8,
+  "src_z": 11,
+  "xr": [
+   72,
+   79
+  ],
+  "yr": [
+   129,
+   139
+  ],
+  "crop_x": 91,
+  "crop_y": 216,
+  "crop_w": 3277
+ },
+ "papua_new_guinea": {
+  "label": "Papua New Guinea Rainforest",
+  "name": "Papua New Guinea Rainforest",
+  "z": 8,
+  "src_z": 11,
+  "xr": [
+   228,
+   236
+  ],
+  "yr": [
+   128,
+   139
+  ],
+  "crop_x": 64,
+  "crop_y": 364,
+  "crop_w": 3532
+ },
+ "scandinavian_boreal": {
+  "label": "Scandinavian Boreal Forest",
+  "name": "Scandinavian Boreal Forest",
+  "z": 6,
+  "src_z": 9,
+  "xr": [
+   33,
+   38
+  ],
+  "yr": [
+   14,
+   20
+  ],
+  "crop_x": 489,
+  "crop_y": 297,
+  "crop_w": 1820
+ },
+ "black_forest": {
+  "label": "The Black Forest (Schwarzwald)",
+  "name": "The Black Forest",
+  "z": 10,
+  "src_z": 12,
+  "xr": [
+   533,
+   538
+  ],
+  "yr": [
+   351,
+   358
+  ],
+  "crop_x": 171,
+  "crop_y": 118,
+  "crop_w": 2185
+ },
+ "ussuri": {
+  "label": "Ussuri / Khabarovsk & Amur",
+  "name": "Ussuri Forest (Southern Khabarovsk & Amur River)",
+  "z": 7,
+  "src_z": 10,
+  "xr": [
+   110,
+   115
+  ],
+  "yr": [
+   42,
+   48
+  ],
+  "crop_x": 114,
+  "crop_y": 144,
+  "crop_w": 2002
+ },
+ "borneo": {
+  "label": "Borneo Rainforest",
+  "name": "Borneo Rainforest",
+  "z": 7,
+  "src_z": 10,
+  "xr": [
+   102,
+   107
+  ],
+  "yr": [
+   61,
+   67
+  ],
+  "crop_x": 296,
+  "crop_y": 167,
+  "crop_w": 2002
+ },
+ "sumatra": {
+  "label": "Sumatra Rainforest",
+  "name": "Sumatra Rainforest",
+  "z": 7,
+  "src_z": 10,
+  "xr": [
+   97,
+   103
+  ],
+  "yr": [
+   61,
+   68
+  ],
+  "crop_x": 398,
+  "crop_y": 442,
+  "crop_w": 2185
+ },
+ "selva_maya": {
+  "label": "Selva Maya (MEX-GTM-BLZ)",
+  "name": "Selva Maya (Mexico-Guatemala-Belize)",
+  "z": 9,
+  "src_z": 12,
+  "xr": [
+   124,
+   132
+  ],
+  "yr": [
+   224,
+   235
+  ],
+  "crop_x": 228,
+  "crop_y": 347,
+  "crop_w": 3641
+ },
+ "choco": {
+  "label": "Chocó (Colombie-Équateur)",
+  "name": "Choco Rainforest",
+  "z": 9,
+  "src_z": 12,
+  "xr": [
+   142,
+   149
+  ],
+  "yr": [
+   243,
+   252
+  ],
+  "crop_x": 478,
+  "crop_y": 444,
+  "crop_w": 2913
+ },
+ "french_guiana": {
+  "label": "French Guiana Rainforest",
+  "name": "French Guiana Rainforest",
+  "z": 9,
+  "src_z": 12,
+  "xr": [
+   178,
+   184
+  ],
+  "yr": [
+   247,
+   255
+  ],
+  "crop_x": 32,
+  "crop_y": 231,
+  "crop_w": 2549
+ },
+ "madagascar_eastern": {
+  "label": "Madagascar Eastern Rainforest",
+  "name": "Madagascar Eastern Rainforest",
+  "z": 9,
+  "src_z": 12,
+  "xr": [
+   320,
+   328
+  ],
+  "yr": [
+   276,
+   287
+  ],
+  "crop_x": 364,
+  "crop_y": 433,
+  "crop_w": 3641
+ },
+ "annamite": {
+  "label": "Annamite Range (Vietnam-Laos)",
+  "name": "Annamite Range (Vietnam-Laos)",
+  "z": 8,
+  "src_z": 11,
+  "xr": [
+   201,
+   206
+  ],
+  "yr": [
+   113,
+   119
+  ],
+  "crop_x": 307,
+  "crop_y": 52,
+  "crop_w": 2002
+ },
+ "western_ghats": {
+  "label": "Western Ghats (Inde)",
+  "name": "Western Ghats Rainforest (India)",
+  "z": 8,
+  "src_z": 11,
+  "xr": [
+   179,
+   184
+  ],
+  "yr": [
+   116,
+   122
+  ],
+  "crop_x": 466,
+  "crop_y": 241,
+  "crop_w": 1820
+ },
+ "sundarbans": {
+  "label": "Sundarbans Mangrove Forest",
+  "name": "Sundarbans Mangrove Forest",
+  "z": 10,
+  "src_z": 12,
+  "xr": [
+   762,
+   770
+  ],
+  "yr": [
+   445,
+   457
+  ],
+  "crop_x": 159,
+  "crop_y": 502,
+  "crop_w": 3641
+ },
+ "daintree": {
+  "label": "Daintree Wet Tropics (Australie)",
+  "name": "Daintree Wet Tropics Rainforest",
+  "z": 10,
+  "src_z": 12,
+  "xr": [
+   923,
+   930
+  ],
+  "yr": [
+   556,
+   565
+  ],
+  "crop_x": 448,
+  "crop_y": 477,
+  "crop_w": 2913
+ },
+ "valdivian": {
+  "label": "Valdivian Temperate Rainforest",
+  "name": "Valdivian Temperate Rainforest",
+  "z": 9,
+  "src_z": 12,
+  "xr": [
+   149,
+   155
+  ],
+  "yr": [
+   315,
+   323
+  ],
+  "crop_x": 171,
+  "crop_y": 25,
+  "crop_w": 2549
+ },
+ "kauri": {
+  "label": "Kauri Forest (Aotearoa)",
+  "name": "Kauri Forest (Aotearoa)",
+  "z": 10,
+  "src_z": 12,
+  "xr": [
+   1003,
+   1010
+  ],
+  "yr": [
+   616,
+   626
+  ],
+  "crop_x": 266,
+  "crop_y": 164,
+  "crop_w": 3204
+ },
+ "bialowieza": {
+  "label": "Białowieża Primeval Forest",
+  "name": "Bialowieza Primeval Forest",
+  "z": 11,
+  "src_z": 12,
+  "xr": [
+   1155,
+   1163
+  ],
+  "yr": [
+   666,
+   676
+  ],
+  "crop_x": 503,
+  "crop_y": 99,
+  "crop_w": 3204
+ }
+}
