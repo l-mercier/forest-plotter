@@ -1,10 +1,49 @@
 {
- "penSel": "",
+ "penSel": "Sakura 0.6 - 0.35",
  "pens": {
-  "Sakura 06 — calibré (feuille décalée 4/1)": {
+  "Sakura Micron 005 — 0.20": {
+   "calAX": 1,
+   "calBX": 0,
+   "calAY": 1,
+   "calBY": 0,
+   "pen": 0.2,
+   "dash": 0.05,
+   "pitch": 0.5,
+   "spDown": 1500,
+   "spUp": 8000,
+   "penUp": 0.5,
+   "penDown": 5
+  },
+  "Fineliner 0.05": {
+   "calAX": 1,
+   "calBX": 0,
+   "calAY": 1,
+   "calBY": 0,
+   "pen": 0.05,
+   "dash": 0.05,
+   "pitch": 0.3,
+   "spDown": 1000,
+   "spUp": 8000,
+   "penUp": 0.5,
+   "penDown": 4.5
+  },
+  "Gel 0.7": {
+   "calAX": 1,
+   "calBX": 0,
+   "calAY": 1,
+   "calBY": 0,
+   "pen": 0.7,
+   "dash": 0.2,
+   "pitch": 1.4,
+   "spDown": 2500,
+   "spUp": 8000,
+   "penUp": 0.5,
+   "penDown": 5.5
+  },
+  "Sakura 0.6 - 0.35": {
    "pen": 0.35,
    "dash": 0.1,
-   "pitch": 0.2,
+   "bg": "#000000",
    "spDown": 2000,
    "spUp": 8000,
    "penUp": 0.5,
@@ -12,19 +51,24 @@
    "calAX": 1,
    "calBX": 2,
    "calAY": 1,
-   "calBY": 1
+   "calBY": 1,
+   "pitch": 0.2
   }
  },
  "fields": {
-  "calAX": "1",
-  "calBX": "2.00",
-  "calAY": "1",
-  "calBY": "1.00",
-  "spDown": "1000",
+  "pen": "0.35",
+  "dash": "0.1",
+  "bg": "#000000",
+  "spDown": "2000",
   "spUp": "8000",
   "penUp": "0.5",
-  "penDown": "4.5",
-  "pen": "0.05",
-  "dash": "0.05"
- }
+  "penDown": "5",
+  "calAX": "1",
+  "calBX": "2",
+  "calAY": "1",
+  "calBY": "1",
+  "pitch": "0.24"
+ },
+ "pensSeeded": true,
+ "forestViews": {}
 }

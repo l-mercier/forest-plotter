@@ -42,6 +42,13 @@
       <select id="start"><option value="bottom">bas → haut</option><option value="top">haut → bas</option></select></div>
   </div>
   <div class="ctl"><label>Ancres de coins</label><select id="anchors"><option value="0">non</option><option value="1">oui</option></select></div>
+  <div class="ctl"><label>Cadrage — zoom <b id="viewZoom">×1.00</b></label>
+    <div class="row" style="gap:6px">
+      <button id="reframeBtn" style="margin:0">✋ Recadrer</button>
+      <button id="viewResetBtn" style="margin:0;width:44px;flex:none" title="Revenir au cadrage par défaut">↺</button>
+    </div>
+    <div class="note" id="reframeNote">Active « Recadrer » (ou maintiens <b>Espace</b>) : glisser = déplacer · molette / pincement = zoomer · double-clic = réinitialiser. Hors de ce mode, l'aperçu ne bouge pas.</div>
+  </div>
   <button id="dlBtn" style="background:#d9822b;color:#fff;display:none">Télécharger les données satellite</button>`;
 
   Plotter.registerProject({
@@ -53,6 +60,8 @@
       const $ = ctx.$;
       let grid = null, cls = null, counts = { g: 0, p: 0 }, forests = {};
       let fetchTimer = null, lastQuery = '', fetchSeq = 0;
+      let view = { zoom: 1, dx: 0, dy: 0 }, zoomMin = 0.05;
+      let live = null;   // {snap, k, tx, ty}: bitmap of the map + gesture transform (mm, about the card centre)   // reframing of the current forest (saved per forest)
       const api = (p) => '/api/p/forest/' + p;
 
       const params = () => ({
@@ -102,12 +111,8 @@
       }
 
       // ---------- preview ----------
-      function draw(c, s) {
+      function drawDots(c, s, copies) {
         const p = params();
-        c.strokeStyle = '#eee'; c.lineWidth = 1;
-        for (const [ox, oy] of p.preset.copies)
-          c.strokeRect(ox * s, oy * s, p.preset.cardW * s, p.preset.cardH * s);
-        if (!grid || !cls) return;
         const { nx, ny, px, py, x0, y0 } = grid;
         const rad = p.pen / 2 * s;
         for (const [val, col] of [[1, GREEN], [2, PINK]]) {
@@ -118,7 +123,7 @@
           for (let r = 0; r < ny; r++) for (let cc = 0; cc < nx; cc++) {
             if (cls[r * nx + cc] !== val) continue;
             const [tx, ty] = ctx.T(x0 + cc * px, y0 + r * py);
-            for (const [ox, oy] of p.preset.copies) {
+            for (const [ox, oy] of copies) {
               const X = (ox + tx) * s, Y = (oy + ty) * s;
               c.moveTo(X + rad, Y);
               c.arc(X, Y, rad, 0, 7);
@@ -126,6 +131,28 @@
           }
           c.fill();
         }
+      }
+      function draw(c, s) {
+        const p = params();
+        c.strokeStyle = 'rgba(128,128,128,.3)'; c.lineWidth = 1;
+        for (const [ox, oy] of p.preset.copies)
+          c.strokeRect(ox * s, oy * s, p.preset.cardW * s, p.preset.cardH * s);
+        if (live && live.snap) {
+          // gesture in progress (or waiting for the new data): move the already-rendered map like a bitmap
+          const { cardW, cardH } = p.preset;
+          for (const [ox, oy] of p.preset.copies) {
+            c.save();
+            c.beginPath(); c.rect(ox * s, oy * s, cardW * s, cardH * s); c.clip();
+            c.translate((ox + cardW / 2 + live.tx) * s, (oy + cardH / 2 + live.ty) * s);
+            c.scale(live.k, live.k);
+            c.translate(-cardW / 2 * s, -cardH / 2 * s);
+            c.drawImage(live.snap, 0, 0, cardW * s, cardH * s);
+            c.restore();
+          }
+          return;
+        }
+        if (!grid || !cls) return;
+        drawDots(c, s, p.preset.copies);
       }
 
       function updateStats() {
@@ -147,18 +174,21 @@
 
       // ---------- data flow ----------
       function clearData(msg) {
-        grid = null; cls = null; ctx.redraw();
+        grid = null; cls = null; live = null; ctx.redraw();
         ctx.stats(msg || '—');
       }
       function refresh(immediate) {
         clearTimeout(fetchTimer);
         fetchTimer = setTimeout(async () => {
           const p = params();
+          const sent = { ...view };
           const q = new URLSearchParams({
             forest: p.forest, cardW: p.preset.cardW, cardH: p.preset.cardH,
             margin: p.margin, pen: p.pen, pitch: p.pitch, dash: p.dash,
+            zoom: +view.zoom.toFixed(4), dx: +view.dx.toFixed(5), dy: +view.dy.toFixed(5),
           }).toString();
           const redither = () => {
+            if (!(gesture || commitTimer)) live = null;
             cls = dither(b64ToU8(grid.green64), b64ToU8(grid.pink64), grid.nx, grid.ny, p.block);
             counts = { g: 0, p: 0 };
             for (let i = 0; i < cls.length; i++) { if (cls[i] === 1) counts.g++; else if (cls[i] === 2) counts.p++; }
@@ -177,8 +207,14 @@
           }
           if (!res.ok) { ctx.status('Erreur serveur.'); return; }
           const g = await res.json();
-          if (seq !== fetchSeq) return;
+          if (seq !== fetchSeq || gesture || commitTimer) return;   // a new gesture will ask again
           grid = { ...g, green64: g.green, pink64: g.pink };
+          // the server clamps the view to the data: adopt what was really applied
+          if (sent.zoom === view.zoom && sent.dx === view.dx && sent.dy === view.dy) {   // not superseded meanwhile
+            view = { zoom: g.meta.view.zoom, dx: g.meta.view.dx, dy: g.meta.view.dy };
+            saveView(); $('viewZoom').textContent = '×' + view.zoom.toFixed(2);
+          }
+          zoomMin = g.meta.view.zoomMin;
           lastQuery = q;
           $('dlBtn').style.display = 'none';
           redither();
@@ -256,6 +292,122 @@ ${layer(`2 Loss (pink) - ${counts.p} px`, PINK, 2)}
 `;
       }
 
+      // ---------- reframing (phone / Photoshop style) ----------
+      // Explicit mode (button or hold Space). During a gesture the preview is only a
+      // transformed bitmap (60 fps, no server call); the real grid is recomputed once,
+      // when the gesture is over.
+      let reframe = false, spaceDown = false, gesture = false, commitTimer = null, raf = 0;
+      const active = () => reframe || spaceDown;
+      const viewKey = 'forestViews';
+      function saveView() {
+        const all = { ...(ctx.prefs.get(viewKey) || {}) };
+        const isDefault = Math.abs(view.zoom - 1) < 1e-3 && Math.abs(view.dx) < 1e-4 && Math.abs(view.dy) < 1e-4;
+        if (isDefault) delete all[$('forest').value];
+        else all[$('forest').value] = { zoom: view.zoom, dx: view.dx, dy: view.dy };
+        ctx.prefs.set(viewKey, all);
+      }
+      function loadView() {
+        const v = (ctx.prefs.get(viewKey) || {})[$('forest').value];
+        view = v ? { ...v } : { zoom: 1, dx: 0, dy: 0 };
+        $('viewZoom').textContent = '×' + view.zoom.toFixed(2);
+      }
+      function setMode() {
+        const on = active();
+        ctx.canvas.style.cursor = !on ? 'default' : gesture ? 'grabbing' : 'grab';
+        ctx.canvas.style.outline = on ? '2px solid #2b7be4' : 'none';
+        $('reframeBtn').style.background = reframe ? '#2b7be4' : '';
+        $('reframeBtn').style.color = reframe ? '#fff' : '';
+        $('reframeBtn').textContent = reframe ? '✔ Terminer le recadrage' : '✋ Recadrer';
+      }
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; ctx.redraw(); }); };
+      function beginLive() {
+        if (live || !grid || !cls) return !!live;
+        const p = params(), dpr = window.devicePixelRatio || 1, s = +$('zoom').value;
+        const snap = document.createElement('canvas');
+        snap.width = Math.ceil(p.preset.cardW * s * dpr); snap.height = Math.ceil(p.preset.cardH * s * dpr);
+        const c = snap.getContext('2d');
+        c.scale(dpr, dpr);
+        drawDots(c, s, [[0, 0]]);
+        live = { snap, k: 1, tx: 0, ty: 0, base: { ...view } };
+        return true;
+      }
+      // commit: turn the bitmap transform into a new view, ask the server once
+      function commit() {
+        commitTimer = null;
+        if (!live) return;
+        const mapW = grid.nx * grid.px, k = live.k;
+        // content point under the card centre after the gesture is c - t/k
+        view = { zoom: Math.max(zoomMin, Math.min(16, live.base.zoom * k)),
+                 dx: live.base.dx - live.tx / (k * mapW * live.base.zoom),
+                 dy: live.base.dy - live.ty / (k * mapW * live.base.zoom) };
+        $('viewZoom').textContent = '×' + view.zoom.toFixed(2);
+        refresh(true);
+      }
+      const commitSoon = (ms) => { clearTimeout(commitTimer); commitTimer = setTimeout(commit, ms); };
+      function pointerCard(e) {   // pointer in mm relative to the centre of the card it is over
+        const r = ctx.canvas.getBoundingClientRect(), p = params();
+        const xmm = (e.clientX - r.left) / r.width * ctx.page.w, ymm = (e.clientY - r.top) / r.height * ctx.page.h;
+        let best = p.preset.copies[0];
+        for (const c of p.preset.copies) if (xmm >= c[0] && ymm >= c[1]) best = c;
+        return [xmm - best[0] - p.preset.cardW / 2, ymm - best[1] - p.preset.cardH / 2];
+      }
+      function zoomAt(e, factor) {
+        if (!beginLive()) return;
+        const z0 = live.base.zoom * live.k;
+        const z1 = Math.max(zoomMin, Math.min(16, z0 * factor));
+        const f = z1 / z0;
+        if (f === 1) return;
+        const [cx, cy] = pointerCard(e);
+        // keep the point under the cursor fixed: new = f*(old - c) + c ... in card-centre coordinates
+        live.tx = cx - f * (cx - live.tx); live.ty = cy - f * (cy - live.ty);
+        live.k *= f;
+        $('viewZoom').textContent = '×' + z1.toFixed(2);
+        schedule(); commitSoon(350);
+      }
+      let last = null;
+      ctx.canvas.addEventListener('pointerdown', (e) => {
+        if (!active() || !grid || e.button !== 0) return;
+        if (!beginLive()) return;
+        clearTimeout(commitTimer); commitTimer = null;
+        gesture = true; setMode();
+        ctx.canvas.setPointerCapture(e.pointerId);
+        last = { x: e.clientX, y: e.clientY };
+      });
+      ctx.canvas.addEventListener('pointermove', (e) => {
+        if (!gesture || !live) return;
+        const mmPerPx = ctx.page.w / ctx.canvas.getBoundingClientRect().width;
+        live.tx += (e.clientX - last.x) * mmPerPx; live.ty += (e.clientY - last.y) * mmPerPx;
+        last = { x: e.clientX, y: e.clientY };
+        schedule();
+      });
+      const endDrag = () => { if (!gesture) return; gesture = false; setMode(); commit(); };
+      ctx.canvas.addEventListener('pointerup', endDrag);
+      ctx.canvas.addEventListener('pointercancel', endDrag);
+      ctx.canvas.addEventListener('wheel', (e) => {
+        if (!active() || !grid) return;        // otherwise: normal scroll, ⌘/Ctrl+wheel = preview zoom (shell)
+        e.preventDefault(); e.stopPropagation();
+        zoomAt(e, Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)));   // ctrl = trackpad pinch
+      }, { passive: false });
+      ctx.canvas.addEventListener('dblclick', () => { if (active()) resetView(); });
+      function resetView() {
+        view = { zoom: 1, dx: 0, dy: 0 }; $('viewZoom').textContent = '×1.00';
+        if (grid && cls) { beginLive(); live.k = 1; live.tx = 0; live.ty = 0; live.base = { ...view }; }
+        refresh(true);
+      }
+      $('viewResetBtn').onclick = resetView;
+      $('reframeBtn').onclick = () => { reframe = !reframe; setMode(); };
+      // hold Space = temporary hand tool (ignored while typing in a field)
+      const typing = (e) => /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName);
+      window.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space' || typing(e)) return;
+        e.preventDefault(); if (!spaceDown) { spaceDown = true; setMode(); }
+      });
+      window.addEventListener('keyup', (e) => {
+        if (e.code !== 'Space' || typing(e)) return;
+        e.preventDefault(); spaceDown = false; setMode();
+      });
+      setMode();
+
       // ---------- wiring ----------
       (async () => {
         forests = await (await fetch(api('forests'))).json();
@@ -266,8 +418,10 @@ ${layer(`2 Loss (pink) - ${counts.p} px`, PINK, 2)}
           sel.appendChild(o);
         }
         sel.value = 'tongass';
+        loadView();
         refresh(true);
       })();
+      $('forest').addEventListener('change', loadView);
       for (const id of ['forest', 'preset', 'margin', 'block', 'start', 'anchors', 'layersMode'])
         $(id).addEventListener('change', () => refresh(true));
       // pitch is also a pen-preset field: the shell triggers the refresh through onMachineChange

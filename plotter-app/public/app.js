@@ -18,7 +18,8 @@
 //     describe(layerN|'all') -> string    // wording for the "plot now?" confirmation
 //     onMachineChange(kind)               // 'geometry' (pen/dash) or 'cal'
 //   }
-//   ctx = { page:{w,h}, machine(), T(x,y), redraw(), stats(html), status(msg), download(name,text), $ }
+//   ctx = { page:{w,h}, machine(), T(x,y), redraw(), stats(html), status(msg), download(name,text), $,
+//           canvas (preview element, for pointer/wheel handlers), prefs:{get(k),set(k,v)} }
 'use strict';
 const PAGE_W = 210, PAGE_H = 297;
 const $ = (id) => document.getElementById(id);
@@ -39,7 +40,9 @@ const post = (url, body) => fetch(url, { method: 'POST', headers: { 'Content-Typ
   body: JSON.stringify(body || {}) }).then((r) => r.json());
 
 // ---------- machine state (pen + calibration) ----------
-const GENERIC_FIELDS = ['pen', 'dash', 'spDown', 'spUp', 'penUp', 'penDown'];
+const GENERIC_FIELDS = ['pen', 'dash', 'bg', 'spDown', 'spUp', 'penUp', 'penDown'];
+const DEFAULT_BG = '#ffffff';
+const fieldVal = (k) => $(k).type === 'color' ? $(k).value : +$(k).value;
 const CAL_FIELDS = ['calAX', 'calBX', 'calAY', 'calBY'];
 const CAL_IDENTITY = { calAX: 1, calBX: 0, calAY: 1, calBY: 0 };
 let presetFields = [];                       // generic + calibration + project extras
@@ -47,7 +50,7 @@ const allFields = () => [...GENERIC_FIELDS, ...CAL_FIELDS, ...presetFields];
 
 function machine() {
   return {
-    pen: +$('pen').value, dash: +$('dash').value,
+    pen: +$('pen').value, dash: +$('dash').value, bg: $('bg').value,
     cal: { ax: +$('calAX').value, bx: +$('calBX').value, ay: +$('calAY').value, by: +$('calBY').value },
   };
 }
@@ -63,13 +66,14 @@ function redraw() {
   const s = +$('zoom').value;
   $('zoomVal').textContent = s.toFixed(1) + ' px/mm';
   const cv = $('page'), dpr = window.devicePixelRatio || 1;
-  cv.width = PAGE_W * s * dpr; cv.height = PAGE_H * s * dpr;
+  const W = Math.round(PAGE_W * s * dpr), H = Math.round(PAGE_H * s * dpr);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }   // resizing clears + reallocates: only when needed
   cv.style.width = PAGE_W * s + 'px'; cv.style.height = PAGE_H * s + 'px';
   const c = cv.getContext('2d');
   c.setTransform(1, 0, 0, 1, 0, 0);
   c.clearRect(0, 0, cv.width, cv.height);
   c.scale(dpr, dpr);
-  c.fillStyle = '#fff'; c.fillRect(0, 0, PAGE_W * s, PAGE_H * s);
+  c.fillStyle = $('bg').value; c.fillRect(0, 0, PAGE_W * s, PAGE_H * s);
   inst.draw(c, s);
 }
 function download(name, text) {
@@ -89,46 +93,48 @@ $('penSummary').onclick = () => showTab('tabMachine');
 
 // ---------- pen presets (calibration included) ----------
 // Each pen sits differently in the clamp, so its offsets are part of the pen.
-// Builtin presets carry no calibration = identity; custom ones capture yours.
-const BUILTIN_PENS = {
+// Starter presets (identity calibration) are copied into the user's presets once,
+// after which every preset is editable and deletable.
+const STARTER_PENS = {
   'Sakura 06 — 0.35': { pen: 0.35, dash: 0.10, pitch: 0.7, spDown: 2000, spUp: 8000, penUp: 0.5, penDown: 5 },
   'Sakura Micron 005 — 0.20': { pen: 0.20, dash: 0.05, pitch: 0.5, spDown: 1500, spUp: 8000, penUp: 0.5, penDown: 5 },
   'Fineliner 0.05': { pen: 0.05, dash: 0.05, pitch: 0.3, spDown: 1000, spUp: 8000, penUp: 0.5, penDown: 4.5 },
   'Gel 0.7': { pen: 0.7, dash: 0.20, pitch: 1.4, spDown: 2500, spUp: 8000, penUp: 0.5, penDown: 5.5 },
 };
 const customPens = () => PREFS.pens || {};
-const presetOf = (name) => name && (customPens()[name] || (BUILTIN_PENS[name] && { ...CAL_IDENTITY, ...BUILTIN_PENS[name] }));
-const isBuiltin = (name) => !!BUILTIN_PENS[name];
+const presetOf = (name) => name && customPens()[name];
+function seedStarterPens() {
+  if (PREFS.pensSeeded) return;
+  PREFS.pens = { ...Object.fromEntries(Object.entries(STARTER_PENS).map(([n, p]) => [n, { ...CAL_IDENTITY, ...p }])), ...(PREFS.pens || {}) };
+  PREFS.pensSeeded = true; savePrefs();
+}
 const selPreset = () => $('penPreset').value;
 
 function fillPenSelect(selected) {
   const sel = $('penPreset'); sel.innerHTML = '';
   const add = (name, label) => { const o = document.createElement('option'); o.value = name; o.textContent = label || name; sel.appendChild(o); };
   add('', '— réglages manuels —');
-  for (const n of Object.keys(BUILTIN_PENS)) add(n);
-  for (const n of Object.keys(customPens())) add(n, n + ' ★');
+  for (const n of Object.keys(customPens())) add(n);
   sel.value = selected !== undefined ? selected : (PREFS.penSel || '');
   if (sel.selectedIndex < 0) sel.value = '';
 }
 function isDirty() {
   const p = presetOf(selPreset());
   if (!p) return false;
-  return allFields().some((k) => p[k] !== undefined && $(k) && Math.abs(+$(k).value - +p[k]) > 1e-9);
+  return allFields().some((k) => $(k) && (p[k] !== undefined || k === 'bg') &&
+    ($(k).type === 'color' ? $(k).value.toLowerCase() !== String(p[k] || DEFAULT_BG).toLowerCase() : Math.abs(+$(k).value - +p[k]) > 1e-9));
 }
 function calIsIdentity() {
   return CAL_FIELDS.every((k) => Math.abs(+$(k).value - CAL_IDENTITY[k]) < 1e-9);
 }
 function updateIndicators() {
   const name = selPreset(), dirty = isDirty();
-  $('presetState').innerHTML = !name ? '' : isBuiltin(name)
-    ? '<span class="badge">intégré' + (dirty ? ' · modifié' : '') + '</span>'
-    : '<span class="badge ' + (dirty ? 'warn' : 'ok') + '">' + (dirty ? '● modifié — 💾 pour enregistrer' : '✓ enregistré') + '</span>';
+  $('presetState').innerHTML = !name ? '' : '<span class="badge ' + (dirty ? 'warn' : 'ok') + '">' + (dirty ? '● modifié — 💾 pour enregistrer' : '✓ enregistré') + '</span>';
   const id = calIsIdentity();
   const calTxt = id ? 'identité' : `AX ${(+$('calAX').value).toFixed(4)} · BX ${(+$('calBX').value).toFixed(2)} · AY ${(+$('calAY').value).toFixed(4)} · BY ${(+$('calBY').value).toFixed(2)}`;
   let where = '';
   if (!name) where = ' <span class="badge warn">sans preset</span>';
-  else if (isBuiltin(name) && !id) where = ' <span class="badge warn">non enregistrée</span>';
-  else if (!isBuiltin(name)) where = dirty ? ' <span class="badge warn">non enregistrée</span>' : ' <span class="badge ok">dans « ' + name + ' »</span>';
+  else where = dirty ? ' <span class="badge warn">non enregistrée</span>' : ' <span class="badge ok">dans « ' + name + ' »</span>';
   $('calState').innerHTML = where;
   $('penSummary').innerHTML = `<b>${name || 'réglages manuels'}</b> · trait ${(+$('pen').value)} mm${dirty ? ' · ● modifié' : ''}<br>` +
     `<span style="color:#888">calibration : ${calTxt}</span>`;
@@ -146,6 +152,7 @@ function applyPreset(name) {
   const p = presetOf(name);
   if (!p) return;
   for (const k of allFields()) if (p[k] !== undefined && $(k)) $(k).value = p[k];
+  if (p.bg === undefined) $('bg').value = DEFAULT_BG;   // presets saved before the paper colour existed
   for (const k of presetFields) if ($(k)) $(k).dispatchEvent(new Event('preset-applied'));
   persistFields(); updateIndicators();
   if (inst && inst.onMachineChange) inst.onMachineChange('geometry');
@@ -153,7 +160,7 @@ function applyPreset(name) {
 }
 function storePreset(name) {
   const o = customPens();
-  o[name] = Object.fromEntries(allFields().filter((k) => $(k)).map((k) => [k, +$(k).value]));
+  o[name] = Object.fromEntries(allFields().filter((k) => $(k)).map((k) => [k, fieldVal(k)]));
   PREFS.pens = o; PREFS.penSel = name; savePrefs();
   fillPenSelect(name); updateIndicators();
 }
@@ -164,7 +171,6 @@ function savePresetAs(suggest) {
   while (name) {
     name = name.trim();
     if (!name) return false;
-    if (BUILTIN_PENS[name]) { name = prompt(`« ${name} » est un preset intégré, non modifiable.\nChoisis un autre nom :`, name + ' ★'); continue; }
     if (o[name] && !confirm(`Le preset « ${name} » existe déjà.\n\nOK = écraser avec les réglages actuels\nAnnuler = choisir un autre nom`)) {
       name = prompt('Nouveau nom du preset :', name + ' 2'); continue;
     }
@@ -186,12 +192,11 @@ $('savePenBtn').onclick = () => {
   if (cur && customPens()[cur]) {
     if (confirm(`Mettre à jour le preset « ${cur} » avec les réglages actuels (calibration incluse) ?\n(Annuler = enregistrer sous un nouveau nom)`)) { storePreset(cur); return; }
   }
-  savePresetAs(cur && !isBuiltin(cur) ? cur : 'Mon stylo ' + $('pen').value);
+  savePresetAs(cur || 'Mon stylo ' + $('pen').value);
 };
 $('delPenBtn').onclick = () => {
   const name = selPreset();
   if (!name) return;
-  if (isBuiltin(name)) { alert('Preset intégré — non supprimable.'); return; }
   if (!confirm(`Supprimer le preset « ${name} » ?`)) return;
   const o = customPens(); delete o[name];
   PREFS.pens = o; PREFS.penSel = ''; savePrefs();
@@ -330,6 +335,8 @@ async function loadProject(id) {
     stats: (html) => { $('stats').innerHTML = html; },
     status: (msg) => { $('status').textContent = msg || ''; },
     refreshPresetState: updateIndicators,
+    canvas: $('page'),
+    prefs: { get: (k) => PREFS[k], set: (k, v) => { PREFS[k] = v; savePrefs(); } },
   };
   inst = projDef.mount($('projectRoot'), ctx);
   // restore the last working state (pen + calibration + project extras)
@@ -352,6 +359,7 @@ async function init() {
     if (!PREFS.fields && localStorage.getItem('forestCal')) PREFS.fields = JSON.parse(localStorage.getItem('forestCal'));
     if (!PREFS.penSel && localStorage.getItem('forestPenSel')) PREFS.penSel = localStorage.getItem('forestPenSel');
   } catch {}
+  seedStarterPens();
   const list = await (await fetch('/api/projects')).json();
   if (!list.length) { $('projectRoot').textContent = 'Aucun projet dans projects/.'; return; }
   const sel = $('project');
@@ -371,7 +379,15 @@ async function init() {
     }
   } catch {}
   $('zoom').addEventListener('input', redraw);
+  // Ctrl/⌘ + wheel (and trackpad pinch) zooms the preview; plain wheel is left to the project
+  $('viewport').addEventListener('wheel', (e) => {
+    if (!(e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    const z = $('zoom'); z.value = Math.max(+z.min, Math.min(+z.max, +z.value * Math.exp(-e.deltaY * 0.01)));
+    redraw();
+  }, { passive: false });
   await loadProject(id);
   pollPlot();
 }
 init();
+$('bgResetBtn').onclick = () => { $('bg').value = DEFAULT_BG; fieldsChanged('cal'); };

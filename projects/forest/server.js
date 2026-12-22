@@ -120,8 +120,15 @@ function computeGrid(key, q) {
     crop_x = cfg.crop_x + Math.floor((CW_BLEED - CW) / 2);
     crop_y = cfg.crop_y + Math.floor((CH_BLEED - H) / 2);
   }
-  crop_x = Math.max(0, Math.min(crop_x, WM - CW));
-  crop_y = Math.max(0, Math.min(crop_y, HM - H));
+  // user reframing: zoom (1 = configured crop) + shift (dx, dy, in units of the default crop width)
+  const CW0 = CW, cx0 = crop_x + CW / 2, cy0 = crop_y + H / 2;
+  const zoomMin = Math.max(CW0 / WM, (CW0 * GRID_H / GRID_W) / HM);
+  const zoom = Math.max(zoomMin, Math.min(16, q.zoom || 1));
+  CW = Math.max(2, Math.round(CW0 / zoom));
+  H = Math.max(2, Math.round(CW * GRID_H / GRID_W));
+  crop_x = Math.max(0, Math.min(Math.round(cx0 + (q.dx || 0) * CW0 - CW / 2), WM - CW));
+  crop_y = Math.max(0, Math.min(Math.round(cy0 + (q.dy || 0) * CW0 - H / 2), HM - H));
+  const view = { zoom, zoomMin, dx: (crop_x + CW / 2 - cx0) / CW0, dy: (crop_y + H / 2 - cy0) / CW0 };
 
   // geo meta
   const n = 2 ** cfg.z;
@@ -167,7 +174,7 @@ function computeGrid(key, q) {
       latN: py2lat(crop_y), latS: py2lat(crop_y + H),
       scaleDen: Math.round(scaleDen), cellKm: +cellKm.toFixed(2),
       groundW: Math.round(CW * mpp / 1000), groundH: Math.round(H * mpp / 1000),
-      crop: { x: crop_x, y: crop_y, w: CW, h: H }, forestName: cfg.name,
+      crop: { x: crop_x, y: crop_y, w: CW, h: H }, forestName: cfg.name, view,
     },
   };
 }
@@ -207,6 +214,7 @@ function handle(route, req, url, send) {
       cardW: num('cardW', 210), cardH: num('cardH', 297),
       margin: num('margin', 3), pen: num('pen', 0.35),
       pitch: num('pitch', 0.7), dash: num('dash', 0.1),
+      zoom: num('zoom', 1), dx: num('dx', 0), dy: num('dy', 0),
     };
     if (q.pitch < q.pen * 0.5) q.pitch = q.pen * 0.5;
     // guard: cap the grid at ~8M cells so a too-fine pitch can't freeze things
