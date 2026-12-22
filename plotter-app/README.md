@@ -1,60 +1,56 @@
-# Forest Plotter — studio web (JS, zéro dépendance)
+# Plotter Studio — studio web générique pour pen plotter (JS, zéro dépendance)
 
-Réécriture JavaScript complète du pipeline Python (scripts/make_plotter_a4.py) :
-serveur Node + interface web pour ajuster le rendu pointilliste en temps réel
-et exporter les SVG pour le plotter (UUNA TEK, via Inkscape).
+Serveur Node + interface web pour préparer et tracer des dessins sur un
+plotter UUNA TEK / iDraw 2 (via le driver Inkscape officiel, sans Inkscape).
 
 ## Lancer
 
-Double-cliquer sur **`Forest Plotter.command`** — ça démarre le serveur
-(Node 22 embarqué dans `runtime/`, rien à installer) et ouvre
-http://localhost:3434 dans le navigateur. Fermer la fenêtre Terminal = arrêt.
+Double-cliquer sur **`Plotter Studio.command`** — démarre le serveur
+(Node 22 dans `runtime/`, téléchargé au premier lancement) et ouvre
+http://localhost:3434. Variable `PORT=…` pour changer de port.
 
-## Ce que fait l'interface
+## Architecture
 
-- **Forêt** : Tongass (+Great Bear), Colombian Amazon, Carpates — lit les caches
-  de tuiles GFW existants (`scripts/*.npz`), peut télécharger les données
-  manquantes (bouton orange, ~15–25 min, progression affichée, reprise par rangée).
-- **Format** : A4 entier · A4 ×4 quadrants · A6 seule (coin haut-gauche).
-- **Pitch** (slider temps réel) : espacement des points. = trait du stylo → aplat ;
-  2× trait → pointilliste. Le recadrage géographique, l'échelle et les marges
-  se recalculent à la volée.
-- Stylo, marge, amas (dither block 1/2/3), ordre de traçage (bas→haut),
-  dash, calibration affine (landed = A·drawn + B), ancres de coins optionnelles.
-- Stats live : grille, points par couleur, km/point, échelle, temps de traçage.
-- **Exporter le SVG** : mêmes conventions que les fichiers Python (2 calques
-  Inkscape vert/rose, serpentin, true-area dither, nom de fichier identique).
-- **Feuille d'alignement** : cadre 3 mm + croix + jauges 1 mm (comme
-  A4_alignment_quad.svg).
+```
+plotter-app/            GÉNÉRIQUE — ne connaît aucun jeu de données
+  server.js             HTTP, prefs, driver (tracer / stop / stylo / home), chargeur de projets
+  idraw_cli.py          lanceur du driver iDraw (correctif USB CH9102 / macOS 26)
+  public/               interface : onglets Projet · Stylo & machine · Calibration
+  prefs.json            presets stylo (avec calibration) + dernier état
+projects/<id>/          UN DOSSIER PAR PROJET
+  server.js             exporte { id, label, handle(route, req, url, send, readBody) }
+  public/ui.js          plugin navigateur : Plotter.registerProject({...})
+  output/               SVG exportés (proposés comme sources de traçage)
+  data/, scripts/…      tout le reste est libre
+```
+
+Un projet est détecté si `projects/<id>/public/ui.js` existe. Ses routes sont
+montées sous `/api/p/<id>/…`, ses fichiers statiques sous `/p/<id>/…`.
+Le contrat du plugin navigateur est documenté en tête de `public/app.js`
+(`mount(root, ctx)` → `{ ready, draw, buildSVG, exportName, layers, describe, onMachineChange }`).
+Le shell fournit au projet : la page A4, `machine()` (stylo + calibration),
+`T(x, y)` (coordonnées corrigées par la calibration), `redraw()`, `stats()`, `status()`.
+
+Pour créer un nouveau projet : copier l'esprit de `projects/forest/` — un
+`ui.js` qui dessine l'aperçu et produit un SVG A4 avec des calques Inkscape
+nommés « 1 … », « 2 … » ; un `server.js` seulement si des calculs/données
+serveur sont nécessaires.
+
+## Stylo, calibration, presets
+
+- Un **preset stylo** = trait, dash, vitesses, hauteurs Z **+ calibration**
+  (AX/BX/AY/BY) + réglages propres au projet déclarés via `presetFields`
+  (forêt : `pitch`). Les presets intégrés sont en identité de calibration.
+- Choisir un preset charge tout, calibration comprise. L'indicateur
+  « ✓ enregistré / ● modifié » montre si les champs ont dérivé du preset.
+- L'assistant de calibration (onglet **Calibration**) trace une mire unique
+  (cadre 3 mm + jauges 1 mm sur les 4 bords, croix optionnelles), mesure le
+  décalage, et **enregistre le résultat dans le preset sélectionné**
+  (ou propose d'en créer un).
 
 ## Traçage direct (USB)
 
-La section « Traçage direct » de l'interface envoie le dessin à la machine
-sans ouvrir Inkscape : le serveur lance le driver officiel iDraw 2 (celui de
-l'extension Inkscape, non modifié) via `idraw_cli.py`, qui corrige au passage
-un bug macOS 26 : la puce USB CH9102 perd des caractères si on lit le port
-série < 300 ms après ouverture, ce qui faisait échouer la détection
-(« Failed to connect to iDraw2 »).
-
-- **▶ Vert / ▶ Rose** : trace un seul calque (mode layers du driver — les
-  calques s'appellent « 1 Forest » / « 2 Loss », le changement de stylo se
-  fait entre les deux). **▶ Tout** : les deux calques d'affilée.
-- **⏹ Arrêter** : interruption propre (le driver remonte le stylo). La pause
-  physique reste le bouton PAUSE de la machine.
-- Vitesses et hauteurs de stylo (Z haut/bas) = mêmes unités que dans Inkscape;
-  défauts repris de la conf du driver (2000/8000, 0.5/5).
-- Le firmware est GRBL (DrawCore V2.21) sur /dev/cu.usbmodem*, 115200 bauds.
-
-## Technique
-
-- `server.js` — http natif, API : `/api/forests`, `/api/grid` (fractions
-  satellite moyennées sur la grille), `/api/download` + `/api/job`.
-- `lib/npz.js` — lecture directe des caches numpy (.npz) en JS.
-- `lib/png.js` — décodeur PNG maison (tuiles GFW).
-- `lib/gfw.js` — téléchargement des tuiles à haute résolution (src_z) et
-  moyennage en fractions réelles (cache `scripts/<forêt>_src<z>_js.*`).
-- `public/app.js` — dither Floyd-Steinberg 3 classes (port exact du Python),
-  aperçu canvas, génération SVG côté client.
-
-Les données et la géométrie sont identiques au pipeline Python d'origine
-(vérifié : mêmes grilles, mêmes comptes de points à ±1 près).
+Sources : le rendu courant du projet, ou un SVG de `projects/*/output/`.
+Boutons de calque générés par le projet + « Tout ». Un auto-home précède
+chaque tracé. **⏹ Arrêter** est toujours visible (pied du panneau).
+Firmware GRBL (DrawCore V2.21) sur /dev/cu.usbmodem*, 115200 bauds.

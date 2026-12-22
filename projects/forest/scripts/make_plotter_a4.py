@@ -71,7 +71,7 @@ FORESTS = {
         margin=1.0, pen=0.35, pitch=0.35, dash=0.10, start="top", classify="dither"),
     "colombian_amazon_a6": dict(
         name="Colombian Amazon",
-        out_dir="A6 plotter",
+        out_dir="projects/forest/output/A6 plotter",
         cache="colamazon_mosaic_cache.npz",
         z=8, xr=range(72, 80), yr=range(123, 133), crop_x=420, crop_y=394, crop_w=2912,
         src_z=11,   # reuses the existing _src11 cache
@@ -81,7 +81,7 @@ FORESTS = {
         cal=(0.985, 1.10, 1.001, 0.10), tag="_A6_topleft"),
     "tongass_a6": dict(
         name="Alaskan Tongass Oceanic Forest",   # Tongass + Great Bear Rainforest
-        out_dir="A6 plotter",
+        out_dir="projects/forest/output/A6 plotter",
         cache="tongass_mosaic_cache.npz",
         z=7, xr=range(14, 20), yr=range(36, 45), crop_x=20, crop_y=358, crop_w=2731,
         src_z=10,   # ~44 m/px source, averaged to true fractions
@@ -94,7 +94,7 @@ FORESTS = {
         cal=(0.985, 1.10, 1.001, 0.10), tag="_A6_topleft"),
     "tongass_a4x4": dict(
         name="Alaskan Tongass Oceanic Forest",
-        out_dir="A4 x4 plotter",
+        out_dir="projects/forest/output/A4 x4 plotter",
         cache="tongass_mosaic_cache.npz",
         z=7, xr=range(14, 20), yr=range(36, 45), crop_x=20, crop_y=358, crop_w=2731,
         src_z=10,
@@ -123,7 +123,7 @@ def T(x, y):
     """card-local TARGET mm -> document mm (pre-compensates machine mapping)"""
     return (OFFX + (x - BXc) / AXc, OFFY + (y - BYc) / AYc)
 
-ROOT = Path(__file__).resolve().parent.parent   # .../Claude Forest
+ROOT = Path(__file__).resolve().parents[3]   # repo root
 OUT_DIR = ROOT / C["out_dir"]
 START = C.get("start", "bottom")   # "bottom": plot bottom row first, up; "top": top row first, down
 SUFFIX = f"_margin{MARGIN:g}mm" if MARGIN > 0 else ""
@@ -137,7 +137,7 @@ if C.get("classify", "dominant") == "dither":
     SUFFIX += "_true-area" + (f"_block{C['dither_block']}" if C.get("dither_block", 1) > 1 else "")
 TAG = C.get("tag", "_A4")
 OUT_SVG = OUT_DIR / f"{FOREST_NAME}_plotter{TAG}{SUFFIX}.svg"
-CACHE = Path(__file__).resolve().parent / C["cache"]
+CACHE = Path(__file__).resolve().parent.parent / "data" / C["cache"]
 
 # ---------------- tiles ----------------
 def fetch(url, tries=4):

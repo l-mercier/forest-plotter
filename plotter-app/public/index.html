@@ -3,139 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forest Plotter</title>
+<title>Plotter Studio</title>
 <style>
-  :root { --green:#98BD3D; --pink:#FF2A6E; --bg:#f4f4f0; --panel:#fff; --ink:#222; }
+  :root { --bg:#f4f4f0; --panel:#fff; --ink:#222; --accent:#222; }
   * { box-sizing: border-box; }
   body { margin:0; font: 14px/1.45 -apple-system, Helvetica, sans-serif; color:var(--ink); background:var(--bg); display:flex; height:100vh; }
-  #panel { width: 330px; min-width: 330px; background:var(--panel); border-right:1px solid #ddd; padding:16px; overflow-y:auto; }
-  #panel h1 { font-size:16px; margin:0 0 12px; }
-  #panel h1 span { color:#999; font-weight:normal; }
+  #panel { width: 340px; min-width: 340px; background:var(--panel); border-right:1px solid #ddd; display:flex; flex-direction:column; }
+  #head { padding:14px 16px 0; }
+  #head h1 { font-size:16px; margin:0 0 8px; }
+  #head h1 span { color:#999; font-weight:normal; }
+  #tabs { display:flex; border-bottom:1px solid #ddd; margin:10px -16px 0; padding:0 16px; gap:2px; }
+  #tabs button { width:auto; margin:0; padding:7px 11px; background:none; border:none; border-bottom:2px solid transparent; border-radius:0; font-size:13px; color:#777; }
+  #tabs button.on { color:#111; border-bottom-color:#111; font-weight:600; }
+  .tab { display:none; padding:14px 16px; overflow-y:auto; flex:1; }
+  .tab.on { display:block; }
   .ctl { margin-bottom:12px; }
   .ctl label { display:block; font-size:12px; color:#666; margin-bottom:3px; }
-  .ctl select, .ctl input[type=number] { width:100%; padding:5px 7px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
+  .ctl select, .ctl input[type=number], .ctl input[type=text] { width:100%; padding:5px 7px; border:1px solid #ccc; border-radius:6px; font-size:13px; }
   .row { display:flex; gap:8px; } .row .ctl { flex:1; }
   input[type=range] { width:100%; accent-color:#333; }
   .pitchval { font-variant-numeric: tabular-nums; font-weight:600; }
   #stats { background:#f7f7f2; border:1px solid #e5e5dd; border-radius:8px; padding:10px 12px; font-size:12.5px; margin:14px 0; }
   #stats b { font-variant-numeric: tabular-nums; }
-  #stats .g { color:#7a9a2e; } #stats .p { color:var(--pink); }
-  button { width:100%; padding:9px; margin-top:8px; border:none; border-radius:8px; font-size:13.5px; cursor:pointer; }
-  #exportBtn { background:#222; color:#fff; font-weight:600; }
-  #alignBtn { background:#e8e8e2; }
-  #dlBtn { background:#d9822b; color:#fff; display:none; }
+  button { width:100%; padding:9px; margin-top:8px; border:none; border-radius:8px; font-size:13.5px; cursor:pointer; background:#e8e8e2; }
+  button:disabled { opacity:.5; cursor:default; }
+  button.primary { background:#222; color:#fff; font-weight:600; }
+  button.danger { background:#c33; color:#fff; font-weight:600; }
+  h2 { font-size:13px; margin:18px 0 6px; border-top:1px solid #eee; padding-top:14px; }
+  h2:first-child { margin-top:0; border:none; padding-top:0; }
   #viewport { flex:1; overflow:auto; display:flex; align-items:flex-start; justify-content:center; padding:24px; }
   #page { background:#fff; box-shadow:0 2px 14px rgba(0,0,0,.18); }
   #zoombar { position:fixed; right:18px; top:14px; background:#fff; border:1px solid #ddd; border-radius:8px; padding:6px 12px; display:flex; gap:8px; align-items:center; font-size:12px; }
   #zoombar input { width:130px; }
-  details { margin-bottom:12px; } summary { font-size:12.5px; color:#666; cursor:pointer; }
   .cal { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px; }
+  .cal label { font-size:11px; color:#888; }
   .note { font-size:11.5px; color:#999; margin-top:4px; }
+  .badge { display:inline-block; font-size:11px; padding:1px 7px; border-radius:9px; background:#eee; color:#555; }
+  .badge.ok { background:#dff0d8; color:#2b6a2b; } .badge.warn { background:#fdebc8; color:#8a5a00; }
   #status { font-size:12px; color:#b00; min-height:16px; }
+  #foot { border-top:1px solid #ddd; padding:8px 16px 10px; background:#fafaf7; }
+  #foot .row { align-items:center; }
+  #plotStatus { font-size:11.5px; color:#666; white-space:pre-line; min-height:30px; }
+  #penSummary { font-size:12px; background:#f7f7f2; border:1px solid #e5e5dd; border-radius:8px; padding:7px 10px; margin-bottom:12px; cursor:pointer; }
 </style>
 </head>
 <body>
 <div id="panel">
-  <h1>Forest Plotter <span>· Forest Metronome</span></h1>
-
-  <div class="ctl"><label>Forêt</label><select id="forest"></select></div>
-  <div class="ctl"><label>Format</label>
-    <select id="preset">
-      <option value="a4">A4 entier (210 × 297)</option>
-      <option value="a4x4" selected>A4 × 4 plots (quadrants)</option>
-      <option value="a6">A6 seule (coin haut-gauche)</option>
-    </select>
-  </div>
-
-  <div class="ctl">
-    <label>Espacement des points (pitch) — <span class="pitchval" id="pitchVal">0.70</span> mm</label>
-    <input type="range" id="pitch" min="0.1" max="2.0" step="0.01" value="0.70">
-    <div class="note">trait du stylo = aplat · 2× trait = pointilliste</div>
-  </div>
-
-  <div class="ctl"><label>Stylo (preset)</label>
-    <div class="row" style="gap:6px">
-      <select id="penPreset" style="flex:1"></select>
-      <button id="savePenBtn" title="Enregistrer les réglages actuels comme preset" style="width:38px;margin:0;padding:6px">💾</button>
-      <button id="delPenBtn" title="Supprimer ce preset" style="width:34px;margin:0;padding:6px">✕</button>
+  <div id="head">
+    <h1>Plotter Studio <span id="projTitle"></span></h1>
+    <select id="project" style="display:none;width:100%;padding:5px 7px;border-radius:6px;border:1px solid #ccc"></select>
+    <div id="tabs">
+      <button data-tab="tabProject" class="on">Projet</button>
+      <button data-tab="tabMachine">Stylo &amp; machine</button>
+      <button data-tab="tabCal">Calibration</button>
     </div>
-    <div class="note">un preset = trait, dash, espacement, hauteurs Z, vitesses + calibration</div>
-  </div>
-  <div class="row">
-    <div class="ctl"><label>Stylo (mm)</label><input type="number" id="pen" value="0.35" step="0.01" min="0.03"></div>
-    <div class="ctl"><label>Marge (mm)</label><input type="number" id="margin" value="3" step="0.5" min="0"></div>
-  </div>
-  <div class="ctl"><label>Calques</label>
-    <select id="layersMode">
-      <option value="both">forêt + perte (vert + rose)</option>
-      <option value="ghost">ghost — perte seule (rose)</option>
-      <option value="forest">forêt seule (vert)</option>
-    </select>
-  </div>
-  <div class="row">
-    <div class="ctl"><label>Amas (block)</label>
-      <select id="block"><option value="1">1 — points isolés</option><option value="2">2 — amas 2×2</option><option value="3">3 — amas 3×3</option></select></div>
-    <div class="ctl"><label>Départ</label>
-      <select id="start"><option value="bottom">bas → haut</option><option value="top">haut → bas</option></select></div>
   </div>
 
-  <details>
-    <summary>Avancé (dash, calibration, ancres)</summary>
-    <div class="row" style="margin-top:8px">
-      <div class="ctl"><label>Dash (mm)</label><input type="number" id="dash" value="0.10" step="0.05" min="0"></div>
-      <div class="ctl"><label>Ancres coins</label><select id="anchors"><option value="0">non</option><option value="1">oui</option></select></div>
+  <!-- ============ PROJET ============ -->
+  <div class="tab on" id="tabProject">
+    <div id="penSummary" title="Ouvrir « Stylo &amp; machine »"></div>
+    <div id="projectRoot"></div>
+    <div id="stats">—</div>
+    <div id="status"></div>
+    <button id="exportBtn" class="primary">⬇ Exporter le SVG</button>
+    <div id="projectButtons"></div>
+
+    <h2>Traçage direct (USB)</h2>
+    <div class="ctl"><label>Source</label>
+      <select id="plotSource"><option value="">Rendu actuel (aperçu)</option></select>
     </div>
-    <label class="note">Calibration (landed = A·drawn + B) — identité si placement absolu</label>
+    <div class="row" id="plotButtons"></div>
+  </div>
+
+  <!-- ============ STYLO & MACHINE ============ -->
+  <div class="tab" id="tabMachine">
+    <h2>Stylo</h2>
+    <div class="ctl"><label>Preset <span id="presetState"></span></label>
+      <div class="row" style="gap:6px">
+        <select id="penPreset" style="flex:1"></select>
+        <button id="savePenBtn" title="Enregistrer les réglages actuels dans ce preset" style="width:38px;margin:0;padding:6px">💾</button>
+        <button id="delPenBtn" title="Supprimer ce preset" style="width:34px;margin:0;padding:6px">✕</button>
+      </div>
+      <div class="note">un preset = trait, dash, vitesses, hauteurs Z <b>+ calibration</b> (et réglages propres au projet, ex. pitch)</div>
+    </div>
+    <div class="row">
+      <div class="ctl"><label>Trait du stylo (mm)</label><input type="number" id="pen" value="0.35" step="0.01" min="0.03"></div>
+      <div class="ctl"><label>Dash / point (mm)</label><input type="number" id="dash" value="0.10" step="0.05" min="0"></div>
+    </div>
+    <div class="row">
+      <div class="ctl"><label>Vitesse tracé</label><input type="number" id="spDown" value="2000" step="100"></div>
+      <div class="ctl"><label>Vitesse déplacement</label><input type="number" id="spUp" value="8000" step="100"></div>
+    </div>
+    <div class="row">
+      <div class="ctl"><label>Stylo haut (Z)</label><input type="number" id="penUp" value="0.5" step="0.5"></div>
+      <div class="ctl"><label>Stylo bas (Z)</label><input type="number" id="penDown" value="5" step="0.5"></div>
+    </div>
+    <div class="note">La calibration (décalage feuille ↔ machine) se règle dans l'onglet « Calibration » : elle est enregistrée avec le preset.</div>
+
+    <h2>Machine</h2>
+    <div class="row">
+      <button id="penUpBtn">Stylo ↑</button>
+      <button id="penDownBtn">Stylo ↓</button>
+      <button id="homeBtn">⌂ Auto home</button>
+    </div>
+  </div>
+
+  <!-- ============ CALIBRATION ============ -->
+  <div class="tab" id="tabCal">
+    <h2>Calibration actuelle <span id="calState"></span></h2>
+    <div class="note">landed = A · dessiné + B (identité = A 1, B 0). Elle suit le preset stylo sélectionné.</div>
     <div class="cal">
-      <input type="number" id="calAX" value="1" step="0.001" title="AX">
-      <input type="number" id="calBX" value="0" step="0.1" title="BX (mm)">
-      <input type="number" id="calAY" value="1" step="0.001" title="AY">
-      <input type="number" id="calBY" value="0" step="0.1" title="BY (mm)">
+      <div><label>AX (échelle X)</label><input type="number" id="calAX" value="1" step="0.001"></div>
+      <div><label>BX (décalage X, mm)</label><input type="number" id="calBX" value="0" step="0.1"></div>
+      <div><label>AY (échelle Y)</label><input type="number" id="calAY" value="1" step="0.001"></div>
+      <div><label>BY (décalage Y, mm)</label><input type="number" id="calBY" value="0" step="0.1"></div>
     </div>
-  </details>
+    <div class="row">
+      <button id="calResetBtn">Réinitialiser (identité)</button>
+      <button id="calSaveBtn">💾 Dans le preset</button>
+    </div>
 
-  <div id="stats">—</div>
-  <div id="status"></div>
-
-  <button id="exportBtn">⬇ Exporter le SVG</button>
-  <button id="alignBtn">Feuille d'alignement</button>
-  <button id="dlBtn">Télécharger les données satellite</button>
-
-  <h2 style="font-size:13px;margin:18px 0 6px;border-top:1px solid #eee;padding-top:14px">Traçage direct (USB)</h2>
-  <div class="ctl"><label>Source</label>
-    <select id="plotSource"><option value="">Rendu actuel (aperçu)</option></select>
-  </div>
-  <div class="row">
-    <div class="ctl"><label>Vitesse tracé</label><input type="number" id="spDown" value="2000" step="100"></div>
-    <div class="ctl"><label>Vitesse déplacement</label><input type="number" id="spUp" value="8000" step="100"></div>
-  </div>
-  <div class="row">
-    <div class="ctl"><label>Stylo haut (Z)</label><input type="number" id="penUp" value="0.5" step="0.5"></div>
-    <div class="ctl"><label>Stylo bas (Z)</label><input type="number" id="penDown" value="5" step="0.5"></div>
-  </div>
-  <div class="row">
-    <button id="plot1Btn" style="background:var(--green);color:#333;font-weight:600">▶ Vert</button>
-    <button id="plot2Btn" style="background:var(--pink);color:#fff;font-weight:600">▶ Rose</button>
-    <button id="plotAllBtn" style="background:#555;color:#fff">▶ Tout</button>
-  </div>
-  <div class="row">
-    <button id="plotAlignBtn" style="background:#e8e8e2">▶ Tracer la feuille d'alignement</button>
-  </div>
-  <div class="row">
-    <button id="stopBtn" style="background:#c33;color:#fff;font-weight:600">⏹ Arrêter</button>
-    <button id="penUpBtn" style="background:#e8e8e2">Stylo ↑</button>
-    <button id="penDownBtn" style="background:#e8e8e2">Stylo ↓</button>
-    <button id="homeBtn" style="background:#e8e8e2">⌂ Auto home</button>
-  </div>
-  <div id="plotStatus" class="note" style="min-height:30px;white-space:pre-line"></div>
-
-  <details id="calWizard">
-    <summary><b>Assistant calibration du coin</b> (précis, sans viser au stylo)</summary>
-    <div class="note" style="margin:6px 0">Le homing machine est répétable : on mesure une fois le
-    décalage machine↔feuille avec les jauges, il devient une constante.<br>
-    1. Place une feuille A4 (contre tes repères habituels), auto home, puis :</div>
-    <button id="plotMireBtn" style="background:#e8e8e2">▶ Tracer la mire (cadre + jauges, ~2 min)</button>
-    <div class="note" style="margin:6px 0">2. Sur chaque bord, compte les graduations (1 mm chacune)
+    <h2>Assistant : mesurer le décalage</h2>
+    <div class="note" style="margin:0 0 6px">Le homing machine est répétable : on mesure une fois le
+    décalage machine ↔ feuille avec les jauges, il devient une constante.<br>
+    1. Feuille A4 en place (contre tes repères habituels), puis trace la mire.</div>
+    <label class="note" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="mireCross"> ajouter croix de contrôle (centre + quadrants)</label>
+    <div class="row">
+      <button id="plotMireBtn">▶ Tracer la mire (~2 min)</button>
+      <button id="dlMireBtn" style="width:90px;flex:none">⬇ SVG</button>
+    </div>
+    <div class="note" style="margin:8px 0 6px">2. Sur chaque bord, compte les graduations (1 mm chacune)
     entre le bord du papier et la <b>grande</b> graduation. Si elle est tombée hors
     papier, compte en négatif depuis la graduation moyenne (= 5 mm). Laisse vide un bord illisible.</div>
     <div class="cal">
@@ -146,7 +143,13 @@
     </div>
     <button id="applyCalBtn" style="background:#2b7a3f;color:#fff;font-weight:600">✓ Appliquer la calibration</button>
     <div class="note" id="calResult"></div>
-  </details>
+  </div>
+
+  <!-- ============ barre d'état machine, toujours visible ============ -->
+  <div id="foot">
+    <div class="row"><button id="stopBtn" class="danger" style="margin:0">⏹ Arrêter</button></div>
+    <div id="plotStatus"></div>
+  </div>
 </div>
 
 <div id="viewport"><canvas id="page"></canvas></div>

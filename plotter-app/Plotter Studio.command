@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Forest Plotter — double-click launcher.
+# Plotter Studio — double-click launcher.
 # Downloads the Node runtime on first run (not versioned: >100 MB).
 cd "$(dirname "$0")"
 if [ ! -x runtime/node ]; then
@@ -10,6 +10,6 @@ if [ ! -x runtime/node ]; then
     tar xz -C runtime --strip-components 2 "node-v22.14.0-darwin-$ARCH/bin/node"
   chmod +x runtime/node
 fi
-echo "Forest Plotter — http://localhost:3434"
+echo "Plotter Studio — http://localhost:3434"
 ( sleep 1.2 && open "http://localhost:3434" ) &
 exec ./runtime/node server.js

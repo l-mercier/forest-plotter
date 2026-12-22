@@ -18,7 +18,7 @@ from the original machine — treat it as authoritative background.
   (6 image styles + animations, generated from GFW tiles).
 - `Selected Forests/Other 16 to prepare/` — remaining forests.
 - `Test:NotUsed/` — archive (Ukraine test case etc.). Do not rename user files.
-- `scripts/` — reusable Python scripts (see below).
+- `plotter-app/` — generic plotter studio (driver, calibration, pen presets); `projects/forest/` — everything forest-specific (data caches, SVG output, legacy Python scripts). See `plotter-app/README.md`.
 
 ## Pen-plotter SVG work (started 2026-08-14)
 
@@ -53,11 +53,11 @@ Primeval Forests of the Carpathians_maps/…_plotter_A4.svg` + `_preview.png`):
 To regenerate or adapt to another forest:
 
 ```bash
-python3 "scripts/make_plotter_a4.py"
+python3 "projects/forest/scripts/make_plotter_a4.py"
 ```
 
 Needs `numpy` + `Pillow`. Config block at the top of the script (tile range,
-crop offset, forest name). Tiles are cached in `scripts/carp_mosaic_cache.npz`
+crop offset, forest name). Tiles are cached in `projects/forest/data/carp_mosaic_cache.npz`
 after first download. For a new forest, change FOREST_NAME/Z/XR/YR/CROP_X
 (pick tile ranges so the arc/region of interest fits the A4 crop; check the
 preview PNG). GFW tile endpoints and other layers (satellite, basemap,
@@ -69,3 +69,11 @@ year-in-red-channel animation trick) are documented in `PROJECT_MEMORY.md`.
 - Cover: `https://tiles.globalforestwatch.org/umd_tree_cover_density_2000/v1.8/tcd_30/{z}/{x}/{y}.png`
 - Stats API (no key needed, via www proxy):
   `https://www.globalforestwatch.org/api/data/dataset/<ds>/<version>/query/?sql=...`
+
+## `old-to-delete/` (local only, gitignored)
+
+Obsolete files removed from Git but kept on disk in case: old Inkscape SVGs
+(`Ghost Forests*.svg`, `colombianamazonfinal.svg`), `555_Carpathians*_Inkscape.md`
+(SVGs named .md), `IMG_27xx.HEIC`, and the superseded alignment sheets /
+`make_calibration_*.py` (replaced by the generic calibration mire in plotter-app).
+Never commit this folder, never read from it; delete it once the user confirms.
